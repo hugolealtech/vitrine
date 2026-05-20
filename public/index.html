@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vitrine</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg: #0c0c0f;
+            --surface: #131318;
+            --surface2: #1c1c24;
+            --border: #2a2a38;
+            --border-hover: #4a4a6a;
+            --text: #e8e8f0;
+            --muted: #6b6b88;
+            --accent: #7c6af7;
+            --accent2: #4fc4cf;
+            --danger: #e05454;
+            --success: #4dbd74;
+            --star: #f0c040;
+            --radius: 12px;
+            --font: 'Syne', sans-serif;
+            --mono: 'DM Mono', monospace;
+        }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 0;
+        }
+
+        /* ── HEADER ── */
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(12,12,15,0.85);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+        .header-logo {
+            font-size: 1.1rem;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+        .header-logo span { color: var(--text); }
+        .search-wrap {
+            flex: 1;
+            max-width: 400px;
+        }
+        .search-wrap input {
+            width: 100%;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-family: var(--mono);
+            font-size: 0.82rem;
+            padding: 9px 14px 9px 36px;
+            border-radius: 8px;
+            outline: none;
+            transition: border-color .2s;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236b6b88' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='M21 21l-4.35-4.35'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: 12px center;
+        }
+        .search-wrap input:focus { border-color: var(--accent); }
+        .search-wrap input::placeholder { color: var(--muted); }
+
+        .btn-add-toggle {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            padding: 9px 18px;
+            border-radius: 8px;
+            font-family: var(--font);
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            letter-spacing: 0.03em;
+            transition: opacity .15s, transform .1s;
+            white-space: nowrap;
+        }
+        .btn-add-toggle:hover { opacity: .88; transform: translateY(-1px); }
+
+        /* ── FILTER TABS ── */
+        .filter-bar {
+            display: flex;
+            gap: 8px;
+            padding: 14px 32px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            border-bottom: 1px solid var(--border);
+        }
+        .filter-bar::-webkit-scrollbar { display: none; }
+        .tab {
+            flex-shrink: 0;
+            padding: 5px 14px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--muted);
+            font-family: var(--font);
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            letter-spacing: 0.04em;
+            transition: all .15s;
+        }
+        .tab:hover { color: var(--text); border-color: var(--border-hover); }
+        .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+        /* ── ADD FORM PANEL ── */
+        .form-panel {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            overflow: hidden;
+            max-height: 0;
+            transition: max-height .3s ease, padding .3s ease;
+        }
+        .form-panel.open { max-height: 340px; }
+        .form-inner {
+            padding: 24px 32px;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr auto;
+            gap: 12px;
+            align-items: end;
+        }
+        .field { display: flex; flex-direction: column; gap: 6px; }
+        .field label {
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+        .field input, .field select {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-family: var(--mono);
+            font-size: 0.85rem;
+            padding: 9px 12px;
+            border-radius: 8px;
+            outline: none;
+            transition: border-color .2s;
+        }
+        .field input:focus, .field select:focus { border-color: var(--accent); }
+        .field input::placeholder { color: var(--muted); }
+        .field select option { background: var(--surface2); }
+
+        .icon-row {
+            grid-column: 1 / -1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .icon-row label {
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--muted);
+            white-space: nowrap;
+        }
+        .icon-picker {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .icon-opt {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--surface2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: border-color .15s, background .15s;
+        }
+        .icon-opt:hover, .icon-opt.selected { border-color: var(--accent); background: rgba(124,106,247,.15); }
+
+        .btn-salvar {
+            background: var(--success);
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-family: var(--font);
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            align-self: end;
+            transition: opacity .15s;
+            white-space: nowrap;
+        }
+        .btn-salvar:hover { opacity: .85; }
+
+        /* ── MAIN GRID ── */
+        .main { padding: 28px 32px; }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+        .section-title {
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+        .count-badge {
+            font-family: var(--mono);
+            font-size: 0.72rem;
+            color: var(--muted);
+            background: var(--surface2);
+            padding: 2px 8px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 14px;
+        }
+
+        /* ── CARD ── */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            transition: border-color .2s, transform .2s, box-shadow .2s;
+            position: relative;
+            animation: fadeUp .25s ease both;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .card:hover {
+            border-color: var(--border-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 32px rgba(0,0,0,.3);
+        }
+        .card-top {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+        .card-icon {
+            font-size: 1.8rem;
+            line-height: 1;
+            flex-shrink: 0;
+        }
+        .card-info { flex: 1; min-width: 0; }
+        .card-name {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .card-desc {
+            font-size: 0.8rem;
+            color: var(--muted);
+            margin-top: 3px;
+            line-height: 1.4;
+        }
+        .card-cat {
+            display: inline-block;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 2px 8px;
+            border-radius: 4px;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            color: var(--muted);
+        }
+
+        .card-url {
+            font-family: var(--mono);
+            font-size: 0.72rem;
+            color: var(--accent2);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 2px;
+        }
+        .btn-open {
+            flex: 1;
+            background: var(--surface2);
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 7px 12px;
+            border-radius: 7px;
+            font-family: var(--font);
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            text-align: center;
+            transition: border-color .15s, background .15s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+        .btn-open:hover { border-color: var(--accent2); color: var(--accent2); }
+        .btn-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 7px;
+            border: 1px solid var(--border);
+            background: var(--surface2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: border-color .15s, background .15s;
+            flex-shrink: 0;
+        }
+        .btn-icon:hover { border-color: var(--border-hover); background: var(--surface); }
+        .btn-icon.fav.active { border-color: var(--star); color: var(--star); }
+        .btn-icon.del:hover { border-color: var(--danger); color: var(--danger); }
+        .btn-icon.edit:hover { border-color: var(--accent); color: var(--accent); }
+
+        /* ── EDIT OVERLAY ── */
+        .edit-overlay {
+            position: absolute;
+            inset: 0;
+            background: var(--surface);
+            border-radius: var(--radius);
+            border: 1px solid var(--accent);
+            padding: 16px;
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 10;
+        }
+        .edit-overlay.open { display: flex; }
+        .edit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .edit-field { display: flex; flex-direction: column; gap: 4px; }
+        .edit-field label { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+        .edit-field input, .edit-field select {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            font-family: var(--mono);
+            font-size: 0.78rem;
+            padding: 7px 10px;
+            border-radius: 6px;
+            outline: none;
+        }
+        .edit-field input:focus, .edit-field select:focus { border-color: var(--accent); }
+        .edit-actions { display: flex; gap: 8px; margin-top: auto; }
+        .btn-save-edit {
+            flex: 1;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            padding: 8px;
+            border-radius: 7px;
+            font-family: var(--font);
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-cancel-edit {
+            background: var(--surface2);
+            color: var(--muted);
+            border: 1px solid var(--border);
+            padding: 8px 14px;
+            border-radius: 7px;
+            font-family: var(--font);
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* ── EMPTY STATE ── */
+        .empty {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--muted);
+        }
+        .empty-icon { font-size: 2.5rem; margin-bottom: 12px; }
+        .empty p { font-size: 0.9rem; }
+
+        /* ── TOAST ── */
+        .toast-area {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .toast {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            color: var(--text);
+            animation: toastIn .2s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        @keyframes toastIn { from { opacity: 0; transform: translateY(10px); } }
+        .toast.ok { border-color: var(--success); }
+        .toast.err { border-color: var(--danger); }
+
+        @media (max-width: 700px) {
+            .header { padding: 12px 16px; gap: 10px; }
+            .filter-bar, .main { padding-left: 16px; padding-right: 16px; }
+            .form-inner { grid-template-columns: 1fr 1fr; }
+            .form-inner .btn-salvar { grid-column: 1 / -1; }
+        }
+        @media (max-width: 460px) {
+            .form-inner { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HEADER -->
+    <header class="header">
+        <div class="header-logo">⬡ Vitrine<span>OS</span></div>
+        <div class="search-wrap">
+            <input type="text" id="search" placeholder="Buscar serviço…" oninput="renderCards()">
+        </div>
+        <button class="btn-add-toggle" onclick="toggleForm()">
+            <span id="form-toggle-icon">＋</span> Adicionar
+        </button>
+    </header>
+
+    <!-- ADD FORM -->
+    <div class="form-panel" id="form-panel">
+        <div class="form-inner">
+            <div class="field">
+                <label>Nome</label>
+                <input type="text" id="f-nome" placeholder="Meu Serviço">
+            </div>
+            <div class="field">
+                <label>URL</label>
+                <input type="text" id="f-url" placeholder="http://host:porta">
+            </div>
+            <div class="field">
+                <label>Descrição</label>
+                <input type="text" id="f-desc" placeholder="Uma linha sobre o serviço">
+            </div>
+            <div class="field">
+                <label>Categoria</label>
+                <select id="f-cat">
+                    <option>Geral</option>
+                    <option>Dev</option>
+                    <option>Produtividade</option>
+                    <option>Mídia</option>
+                    <option>Sistema</option>
+                    <option>Monitoramento</option>
+                    <option>Jurídico</option>
+                </select>
+            </div>
+            <div class="icon-row">
+                <label>Ícone</label>
+                <div class="icon-picker" id="icon-picker">
+                    <!-- rendered by JS -->
+                </div>
+            </div>
+            <button class="btn-salvar" onclick="salvar()">Cadastrar</button>
+        </div>
+    </div>
+
+    <!-- FILTER TABS -->
+    <div class="filter-bar" id="filter-bar"></div>
+
+    <!-- MAIN -->
+    <main class="main">
+        <div class="section-header">
+            <span class="section-title">Serviços</span>
+            <span class="count-badge" id="count-badge">0</span>
+        </div>
+        <div class="grid" id="container-list"></div>
+    </main>
+
+    <!-- TOAST AREA -->
+    <div class="toast-area" id="toast-area"></div>
+
+    <script>
+        const ICONS = ['📦','🌐','🔧','⚙️','📄','🗄️','🎨','🚀','🔒','📊','🗂️','💻','🎵','🎬','🤖','🔌','🏛️','📡','🔑','⚡'];
+        let allContainers = [];
+        let activeFilter = 'Todos';
+        let selectedIcon = '📦';
+
+        // ── Icon Picker ──
+        function buildIconPicker() {
+            const el = document.getElementById('icon-picker');
+            el.innerHTML = ICONS.map(i => `
+                <div class="icon-opt${i === selectedIcon ? ' selected' : ''}" onclick="selectIcon('${i}')" title="${i}">${i}</div>
+            `).join('');
+        }
+        function selectIcon(icon) {
+            selectedIcon = icon;
+            buildIconPicker();
+        }
+        buildIconPicker();
+
+        // ── Form toggle ──
+        let formOpen = false;
+        function toggleForm() {
+            formOpen = !formOpen;
+            document.getElementById('form-panel').classList.toggle('open', formOpen);
+            document.getElementById('form-toggle-icon').textContent = formOpen ? '✕' : '＋';
+            if (formOpen) setTimeout(() => document.getElementById('f-nome').focus(), 320);
+        }
+
+        // ── Toast ──
+        function toast(msg, type = 'ok') {
+            const el = document.createElement('div');
+            el.className = `toast ${type}`;
+            el.innerHTML = `<span>${type === 'ok' ? '✓' : '✕'}</span> ${msg}`;
+            document.getElementById('toast-area').appendChild(el);
+            setTimeout(() => el.remove(), 3000);
+        }
+
+        // ── Load ──
+        async function carregar() {
+            try {
+                const res = await fetch('/api/containers');
+                allContainers = await res.json();
+                buildFilterTabs();
+                renderCards();
+            } catch(e) {
+                toast('Erro ao carregar serviços', 'err');
+            }
+        }
+
+        // ── Filter Tabs ──
+        function buildFilterTabs() {
+            const cats = ['Todos', ...new Set(allContainers.map(c => c.categoria || 'Geral'))];
+            const bar = document.getElementById('filter-bar');
+            bar.innerHTML = cats.map(cat => `
+                <button class="tab${cat === activeFilter ? ' active' : ''}" onclick="setFilter('${cat}')">${cat}</button>
+            `).join('');
+        }
+        function setFilter(cat) {
+            activeFilter = cat;
+            buildFilterTabs();
+            renderCards();
+        }
+
+        // ── Render ──
+        function renderCards() {
+            const q = document.getElementById('search').value.trim().toLowerCase();
+            let items = allContainers;
+
+            if (activeFilter !== 'Todos') items = items.filter(c => (c.categoria || 'Geral') === activeFilter);
+            if (q) items = items.filter(c =>
+                c.nome.toLowerCase().includes(q) ||
+                (c.descricao||'').toLowerCase().includes(q) ||
+                c.url.toLowerCase().includes(q)
+            );
+
+            document.getElementById('count-badge').textContent = items.length;
+            const list = document.getElementById('container-list');
+
+            if (!items.length) {
+                list.innerHTML = `<div class="empty"><div class="empty-icon">🔍</div><p>Nenhum serviço encontrado.</p></div>`;
+                return;
+            }
+
+            list.innerHTML = items.map((c, idx) => `
+                <div class="card" style="animation-delay: ${idx * 0.04}s" id="card-${c.id}">
+                    <div class="card-top">
+                        <div class="card-icon">${c.icone || '📦'}</div>
+                        <div class="card-info">
+                            <div class="card-name">${escHtml(c.nome)}</div>
+                            <div class="card-desc">${escHtml(c.descricao || '')}</div>
+                        </div>
+                    </div>
+                    <span class="card-cat">${escHtml(c.categoria || 'Geral')}</span>
+                    <div class="card-url" title="${escHtml(c.url)}">${escHtml(c.url)}</div>
+                    <div class="card-actions">
+                        <a class="btn-open" href="${escHtml(c.url)}" target="_blank" rel="noopener">↗ Abrir</a>
+                        <button class="btn-icon fav${c.favorito ? ' active' : ''}" title="Favorito" onclick="toggleFav(${c.id})">★</button>
+                        <button class="btn-icon edit" title="Editar" onclick="openEdit(${c.id})">✎</button>
+                        <button class="btn-icon del" title="Remover" onclick="deletar(${c.id})">✕</button>
+                    </div>
+
+                    <!-- EDIT OVERLAY -->
+                    <div class="edit-overlay" id="edit-${c.id}">
+                        <div class="edit-grid">
+                            <div class="edit-field" style="grid-column:1/-1">
+                                <label>Nome</label>
+                                <input id="e-nome-${c.id}" value="${escHtml(c.nome)}">
+                            </div>
+                            <div class="edit-field" style="grid-column:1/-1">
+                                <label>URL</label>
+                                <input id="e-url-${c.id}" value="${escHtml(c.url)}">
+                            </div>
+                            <div class="edit-field" style="grid-column:1/-1">
+                                <label>Descrição</label>
+                                <input id="e-desc-${c.id}" value="${escHtml(c.descricao||'')}">
+                            </div>
+                            <div class="edit-field">
+                                <label>Ícone</label>
+                                <input id="e-icone-${c.id}" value="${c.icone||'📦'}" maxlength="4">
+                            </div>
+                            <div class="edit-field">
+                                <label>Categoria</label>
+                                <select id="e-cat-${c.id}">
+                                    ${['Geral','Dev','Produtividade','Mídia','Sistema','Monitoramento','Jurídico'].map(cat =>
+                                        `<option${(c.categoria||'Geral')===cat?' selected':''}>${cat}</option>`
+                                    ).join('')}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="edit-actions">
+                            <button class="btn-cancel-edit" onclick="closeEdit(${c.id})">Cancelar</button>
+                            <button class="btn-save-edit" onclick="salvarEdit(${c.id})">Salvar</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function escHtml(s) {
+            return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        }
+
+        // ── Edit ──
+        function openEdit(id) {
+            document.getElementById(`edit-${id}`).classList.add('open');
+        }
+        function closeEdit(id) {
+            document.getElementById(`edit-${id}`).classList.remove('open');
+        }
+        async function salvarEdit(id) {
+            const c = allContainers.find(x => x.id === id);
+            const body = {
+                nome: document.getElementById(`e-nome-${id}`).value,
+                url: document.getElementById(`e-url-${id}`).value,
+                descricao: document.getElementById(`e-desc-${id}`).value,
+                icone: document.getElementById(`e-icone-${id}`).value || '📦',
+                categoria: document.getElementById(`e-cat-${id}`).value,
+                favorito: c.favorito
+            };
+            const res = await fetch(`/api/containers/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+            if (res.ok) { toast('Atualizado!'); await carregar(); }
+            else toast('Erro ao atualizar', 'err');
+        }
+
+        // ── Favorite ──
+        async function toggleFav(id) {
+            const c = allContainers.find(x => x.id === id);
+            const body = { ...c, favorito: c.favorito ? 0 : 1 };
+            await fetch(`/api/containers/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+            await carregar();
+        }
+
+        // ── Create ──
+        async function salvar() {
+            const nome = document.getElementById('f-nome').value.trim();
+            const url = document.getElementById('f-url').value.trim();
+            if (!nome || !url) { toast('Nome e URL são obrigatórios', 'err'); return; }
+
+            const res = await fetch('/api/containers', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    nome,
+                    url,
+                    descricao: document.getElementById('f-desc').value.trim(),
+                    icone: selectedIcon,
+                    categoria: document.getElementById('f-cat').value
+                })
+            });
+            if (res.ok) {
+                ['f-nome','f-url','f-desc'].forEach(id => document.getElementById(id).value = '');
+                selectedIcon = '📦';
+                buildIconPicker();
+                toast(`"${nome}" adicionado!`);
+                await carregar();
+            } else toast('Erro ao cadastrar', 'err');
+        }
+
+        // ── Delete ──
+        async function deletar(id) {
+            const c = allContainers.find(x => x.id === id);
+            if (!confirm(`Remover "${c.nome}" da vitrine?`)) return;
+            const res = await fetch(`/api/containers/${id}`, { method: 'DELETE' });
+            if (res.ok) { toast(`"${c.nome}" removido`); await carregar(); }
+            else toast('Erro ao remover', 'err');
+        }
+
+        // ── Keyboard ──
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape' && formOpen) toggleForm();
+        });
+
+        carregar();
+    </script>
+</body>
+</html>
